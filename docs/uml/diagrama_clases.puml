@@ -1,0 +1,239 @@
+@startuml ClinicaCorazon
+' Diagrama de clases - Clinica Corazon (Java Swing + SQL Server)
+' Para generar la imagen: https://www.plantuml.com/plantuml o el plugin PlantUML de NetBeans/VS Code.
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+skinparam class {
+  BackgroundColor White
+  BorderColor #0F2A43
+  ArrowColor #0F2A43
+}
+hide empty members
+
+package model {
+  interface Entidad {
+    +getId() : Integer
+    +setId(id : Integer)
+    +esNueva() : boolean
+  }
+  interface Buscable {
+    +coincideCon(texto : String) : boolean
+  }
+  interface Exportable {
+    +getCabeceraCSV() : String
+    +aCSV() : String
+    +{static} exportar(c : Collection<T extends Exportable>) : String
+  }
+  interface Imprimible {
+    +imprimir() : String
+  }
+  abstract class Persona {
+    #dni : String
+    #nombres : String
+    #apellidos : String
+    #telefono : String
+    +{abstract} getTipo() : String
+    +{abstract} getResumen() : String
+    +{abstract} getDocumento() : String
+    +getNombreCompleto() : String
+    +getIniciales() : String
+  }
+  class Paciente {
+    -id : Integer
+    -fechaNacimiento : LocalDate
+    -sexo : String
+    -direccion : String
+    -citas : List<Cita>
+    -historia : HistoriaClinica
+    +Paciente()
+    +Paciente(dni, nombres, ...)
+    +Paciente(id, dni, nombres, ...)
+    +abrirHistoria(...) : HistoriaClinica
+    +agregarCita(c : Cita)
+    +getUltimaCita() : Optional<Cita>
+    +getEdad() : int
+  }
+  class Medico {
+    -id : Integer
+    -cmp : String
+    -correo : String
+    -especialidad : Especialidad
+    -cantidadCitas : int
+    +imprimir() : String
+  }
+  class HistoriaClinica {
+    -id : Integer
+    -fechaApertura : LocalDate
+    -grupoSanguineo : String
+    -alergias : String
+    -antecedentes : String
+    ~HistoriaClinica(...)
+  }
+  class Especialidad
+  class Cita {
+    -id : Integer
+    -fecha : LocalDate
+    -hora : LocalTime
+    -motivo : String
+    -estado : EstadoCita
+    +esModificable() : boolean
+    +estaVencida() : boolean
+  }
+  enum EstadoCita {
+    PENDIENTE
+    ATENDIDA
+    CANCELADA
+  }
+  class Consulta
+  class Pago
+  class Medicamento
+  class "<<record>> CitaVista" as CitaVista
+  class "<<record>> ResumenIngresos" as ResumenIngresos {
+    metodo : String
+    total : double
+  }
+  class "<<record>> IndicadoresPanel" as IndicadoresPanel
+  class "<<record>> ConteoEspecialidad" as ConteoEspecialidad
+  class "<<record>> DatosPanel" as DatosPanel
+  class "<<record>> DetalleCita" as DetalleCita
+}
+
+package dao {
+  interface "DAO<T extends Entidad, ID>" as DAO {
+    +listar() : List<T>
+    +buscarPorId(id : ID) : Optional<T>
+    +insertar(e : T) : T
+    +actualizar(e : T) : boolean
+    +eliminar(id : ID) : boolean
+    +guardar(e : T) : T
+  }
+  abstract class "DAOBase<T extends Entidad>" as DAOBase {
+    #{abstract} mapear(rs : ResultSet) : T
+    #{abstract} consultaBase() : String
+    #consultarLista(sql, params) : List<T>
+    #consultarUno(sql, params) : Optional<T>
+  }
+  class PacienteDAO {
+    +buscar(dni : String) : Optional<Paciente>
+    +buscar(id : int) : Optional<Paciente>
+  }
+  class MedicoDAO
+  class EspecialidadDAO
+  class CitaDAO {
+    +buscar(id : int)
+    +buscar(desde : LocalDate, hasta : LocalDate)
+    +buscar(desde, hasta, estado : EstadoCita)
+    +existeCruce(...) : boolean
+  }
+  class ConsultaDAO {
+    +registrarAtencion(c : Consulta) : Consulta
+  }
+  class PagoDAO
+  class HistoriaClinicaDAO
+  class PanelDAO
+  class SQL <<utilidad JDBC>>
+}
+
+package service {
+  class PacienteService {
+    -dnisRegistrados : Set<String>
+    -repositorio : Repositorio<Paciente>
+  }
+  class MedicoService {
+    -medicos : Map<Integer, Medico>
+  }
+  class CitaService
+  class PanelService {
+    +buscarPersonas(texto) : List<Persona>
+  }
+  class ValidadorCita {
+    +validarNueva(c : Cita) : List<String>
+    +validarReprogramacion(...) : List<String>
+  }
+  class "Repositorio<T extends Entidad>" as Repositorio
+  class Filtros {
+    +{static} filtrar(c, condicion) : List<T>
+    +{static} buscar(c : Collection<T extends Buscable>, texto) : List<T>
+  }
+}
+
+package view {
+  abstract class Recargable {
+    +{abstract} recargar()
+  }
+  class MainFrame {
+    -paneles : Map<String, Recargable>
+  }
+  class PanelGeneral
+  class PanelPacientes
+  class PanelMedicos
+  class PanelCitas
+  abstract class JDialog {
+    #{abstract} guardar()
+  }
+  class DialogPaciente
+  class DialogMedico
+  class DialogCita
+  class DialogConsulta
+}
+
+' ---------- Herencia (generalizacion) ----------
+Persona <|-- Paciente
+Persona <|-- Medico
+DAOBase <|-- PacienteDAO
+DAOBase <|-- MedicoDAO
+DAOBase <|-- EspecialidadDAO
+DAOBase <|-- CitaDAO
+DAOBase <|-- ConsultaDAO
+DAOBase <|-- PagoDAO
+Recargable <|-- PanelGeneral
+Recargable <|-- PanelPacientes
+Recargable <|-- PanelMedicos
+Recargable <|-- PanelCitas
+JDialog <|-- DialogPaciente
+JDialog <|-- DialogMedico
+JDialog <|-- DialogCita
+JDialog <|-- DialogConsulta
+
+' ---------- Realizacion de interfaces (herencia multiple simulada) ----------
+Entidad <|.. Persona
+Entidad <|.. Cita
+Entidad <|.. HistoriaClinica
+Entidad <|.. Especialidad
+Buscable <|.. Paciente
+Exportable <|.. Paciente
+Buscable <|.. Medico
+Exportable <|.. Medico
+Imprimible <|.. Medico
+DAO <|.. DAOBase
+
+' ---------- Asociacion, agregacion y composicion ----------
+Cita "*" --> "1" Paciente : paciente
+Cita "*" --> "1" Medico : medico
+Medico "*" --> "1" Especialidad
+Cita --> EstadoCita
+Paciente "1" o-- "*" Cita : citas (agregacion)
+Paciente "1" *-- "0..1" HistoriaClinica : historia (composicion)
+
+' ---------- Dependencias (usa) ----------
+PanelPacientes ..> PacienteService
+PanelMedicos ..> MedicoService
+PanelCitas ..> CitaService
+PanelGeneral ..> PanelService
+CitaService ..> ValidadorCita : variable local / parametro
+PacienteService ..> PacienteDAO
+MedicoService ..> MedicoDAO
+CitaService ..> CitaDAO
+CitaService ..> ConsultaDAO
+CitaService ..> PagoDAO
+PanelService ..> PanelDAO
+PacienteDAO ..> HistoriaClinicaDAO
+DAOBase ..> SQL
+PanelDAO ..> SQL
+PanelService ..> DatosPanel
+CitaService ..> DetalleCita
+CitaService ..> CitaVista
+PacienteService ..> Repositorio
+PacienteService ..> Filtros
+MainFrame o-- Recargable

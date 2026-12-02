@@ -1,0 +1,52 @@
+digraph G {
+rankdir=BT; splines=true; nodesep=0.35; ranksep=0.65; newrank=true;
+node [shape=plain, fontname="DejaVu Sans", fontsize=10]; edge [fontname="DejaVu Sans", fontsize=9, color="#0F2A43"];
+labelloc=t; fontname="DejaVu Sans"; fontsize=18; label="Clínica Corazón — Modelo: herencia, clases abstractas, interfaces, relaciones y genéricos";
+subgraph cluster_model { label="paquete com.clinica.model"; style="rounded,filled"; fillcolor="#FFF1F2"; color="#CBD5E1"; fontsize=12;
+"Entidad" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><font point-size="9">«interface»</font></td></tr><tr><td><b><i>Entidad</i></b></td></tr><tr><td align="left" balign="left">+getId(): Integer<br/>+esNueva(): boolean</td></tr></table>>];
+"Buscable" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><font point-size="9">«interface»</font></td></tr><tr><td><b><i>Buscable</i></b></td></tr><tr><td align="left" balign="left">+coincideCon(texto): boolean</td></tr></table>>];
+"Exportable" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><font point-size="9">«interface»</font></td></tr><tr><td><b><i>Exportable</i></b></td></tr><tr><td align="left" balign="left">+aCSV(): String<br/>+exportar(Collection&lt;T extends Exportable&gt;)</td></tr></table>>];
+"Imprimible" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><font point-size="9">«interface»</font></td></tr><tr><td><b><i>Imprimible</i></b></td></tr><tr><td align="left" balign="left">+imprimir(): String</td></tr></table>>];
+"Persona" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><font point-size="9">«abstract»</font></td></tr><tr><td><b><i>Persona</i></b></td></tr><tr><td align="left" balign="left"># dni, nombres, apellidos, telefono</td></tr><tr><td align="left" balign="left">+getTipo() {abstract}<br/>+getResumen() {abstract}<br/>+getNombreCompleto()</td></tr></table>>];
+"Paciente" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>Paciente</b></td></tr><tr><td align="left" balign="left">- fechaNacimiento, sexo, direccion<br/>- citas: List&lt;Cita&gt;<br/>- historia: HistoriaClinica</td></tr><tr><td align="left" balign="left">+abrirHistoria(...)<br/>+getUltimaCita(): getLast()<br/>+getEdad()</td></tr></table>>];
+"Medico" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>Medico</b></td></tr><tr><td align="left" balign="left">- cmp, correo<br/>- especialidad: Especialidad</td></tr><tr><td align="left" balign="left">+imprimir()</td></tr></table>>];
+"HistoriaClinica" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>HistoriaClinica</b></td></tr><tr><td align="left" balign="left">- grupoSanguineo, alergias<br/>- antecedentes</td></tr><tr><td align="left" balign="left">~ constructor de paquete</td></tr></table>>];
+"Especialidad" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>Especialidad</b></td></tr></table>>];
+"Cita" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>Cita</b></td></tr><tr><td align="left" balign="left">- fecha, hora, motivo<br/>- estado: EstadoCita</td></tr><tr><td align="left" balign="left">+esModificable()<br/>+estaVencida()</td></tr></table>>];
+"EstadoCita" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><font point-size="9">«enum»</font></td></tr><tr><td><b>EstadoCita</b></td></tr><tr><td align="left" balign="left">PENDIENTE<br/>ATENDIDA<br/>CANCELADA</td></tr></table>>];
+}
+subgraph cluster_dao { label="paquete com.clinica.dao"; style="rounded,filled"; fillcolor="#EFF6FF"; color="#CBD5E1"; fontsize=12;
+"DAO" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b><i>«interface»  DAO&lt;T extends Entidad, ID&gt;</i></b></td></tr><tr><td align="left" balign="left">+listar(), buscarPorId(ID)<br/>+insertar, actualizar, eliminar<br/>+guardar(T) {default}</td></tr></table>>];
+"DAOBase" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b><i>«abstract»  DAOBase&lt;T extends Entidad&gt;</i></b></td></tr><tr><td align="left" balign="left">#mapear(ResultSet): T {abstract}<br/>#consultarLista(sql, params)</td></tr></table>>];
+"PacienteDAO" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>PacienteDAO</b></td></tr><tr><td align="left" balign="left">+buscar(dni: String)<br/>+buscar(id: int)</td></tr></table>>];
+"MedicoDAO" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>MedicoDAO</b></td></tr></table>>];
+"CitaDAO" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>CitaDAO</b></td></tr><tr><td align="left" balign="left">+buscar(id: int)<br/>+buscar(desde, hasta)<br/>+buscar(desde, hasta, estado)</td></tr></table>>];
+}
+subgraph cluster_service { label="paquete com.clinica.service"; style="rounded,filled"; fillcolor="#F0FDF4"; color="#CBD5E1"; fontsize=12;
+"Repositorio" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>Repositorio&lt;T extends Entidad&gt;</b></td></tr></table>>];
+}
+"Paciente" -> "Persona" [arrowhead=onormal, style=solid];
+"Medico" -> "Persona" [arrowhead=onormal, style=solid];
+"PacienteDAO" -> "DAOBase" [arrowhead=onormal, style=solid];
+"MedicoDAO" -> "DAOBase" [arrowhead=onormal, style=solid];
+"CitaDAO" -> "DAOBase" [arrowhead=onormal, style=solid];
+"Persona" -> "Entidad" [arrowhead=onormal, style=dashed];
+"Cita" -> "Entidad" [arrowhead=onormal, style=dashed];
+"Paciente" -> "Buscable" [arrowhead=onormal, style=dashed];
+"Paciente" -> "Exportable" [arrowhead=onormal, style=dashed];
+"Medico" -> "Buscable" [arrowhead=onormal, style=dashed];
+"Medico" -> "Exportable" [arrowhead=onormal, style=dashed];
+"Medico" -> "Imprimible" [arrowhead=onormal, style=dashed];
+"DAOBase" -> "DAO" [arrowhead=onormal, style=dashed];
+"Cita" -> "Paciente" [arrowhead=vee, label="1"];
+"Cita" -> "Medico" [arrowhead=vee, label="1"];
+"Medico" -> "Especialidad" [arrowhead=vee, label="1"];
+"Cita" -> "EstadoCita" [arrowhead=vee, label=""];
+"Paciente" -> "Cita" [dir=back, arrowtail=odiamond, arrowhead=none, label="0..* citas"];
+"Paciente" -> "HistoriaClinica" [dir=back, arrowtail=diamond, arrowhead=none, label="0..1 historia"];
+"DAO" -> "Entidad" [arrowhead=vee, style=dashed, color="#64748B", label="T extends Entidad"];
+"Repositorio" -> "Entidad" [arrowhead=vee, style=dashed, color="#64748B", label="T extends Entidad"];
+"PacienteDAO" -> "Paciente" [arrowhead=vee, style=dashed, color="#64748B", label="mapea"];
+"CitaDAO" -> "Cita" [arrowhead=vee, style=dashed, color="#64748B", label="mapea"];
+"MedicoDAO" -> "Medico" [arrowhead=vee, style=dashed, color="#64748B", label="mapea"];
+}

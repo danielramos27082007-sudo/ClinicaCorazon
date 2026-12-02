@@ -1,0 +1,76 @@
+digraph G {
+rankdir=LR; splines=true; nodesep=0.35; ranksep=0.65; newrank=true;
+node [shape=plain, fontname="DejaVu Sans", fontsize=10]; edge [fontname="DejaVu Sans", fontsize=9, color="#0F2A43"];
+labelloc=t; fontname="DejaVu Sans"; fontsize=18; label="Clínica Corazón — Capas: vistas, servicios y DAO (dependencias y herencia)";
+subgraph cluster_model { label="paquete com.clinica.model"; style="rounded,filled"; fillcolor="#FFF1F2"; color="#CBD5E1"; fontsize=12;
+"Records" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><font point-size="9">«record»</font></td></tr><tr><td><b>Records</b></td></tr><tr><td align="left" balign="left">CitaVista, ResumenIngresos<br/>IndicadoresPanel, ConteoEspecialidad<br/>DatosPanel, DetalleCita</td></tr></table>>];
+}
+subgraph cluster_dao { label="paquete com.clinica.dao"; style="rounded,filled"; fillcolor="#EFF6FF"; color="#CBD5E1"; fontsize=12;
+"DAO" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b><i>«interface»  DAO&lt;T extends Entidad, ID&gt;</i></b></td></tr><tr><td align="left" balign="left">+listar(), buscarPorId(ID)<br/>+insertar, actualizar, eliminar<br/>+guardar(T) {default}</td></tr></table>>];
+"DAOBase" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b><i>«abstract»  DAOBase&lt;T extends Entidad&gt;</i></b></td></tr><tr><td align="left" balign="left">#mapear(ResultSet): T {abstract}<br/>#consultarLista(sql, params)</td></tr></table>>];
+"PacienteDAO" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>PacienteDAO</b></td></tr><tr><td align="left" balign="left">+buscar(dni: String)<br/>+buscar(id: int)</td></tr></table>>];
+"MedicoDAO" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>MedicoDAO</b></td></tr></table>>];
+"CitaDAO" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>CitaDAO</b></td></tr><tr><td align="left" balign="left">+buscar(id: int)<br/>+buscar(desde, hasta)<br/>+buscar(desde, hasta, estado)</td></tr></table>>];
+"ConsultaDAO" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>ConsultaDAO</b></td></tr><tr><td align="left" balign="left">+registrarAtencion() [transaccion]</td></tr></table>>];
+"PagoDAO" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>PagoDAO</b></td></tr></table>>];
+"EspecialidadDAO" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>EspecialidadDAO</b></td></tr></table>>];
+"HistoriaClinicaDAO" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>HistoriaClinicaDAO</b></td></tr></table>>];
+"PanelDAO" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>PanelDAO</b></td></tr></table>>];
+"SQL" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><font point-size="9">«JDBC»</font></td></tr><tr><td><b>SQL</b></td></tr><tr><td align="left" balign="left">PreparedStatement<br/>try-with-resources</td></tr></table>>];
+}
+subgraph cluster_service { label="paquete com.clinica.service"; style="rounded,filled"; fillcolor="#F0FDF4"; color="#CBD5E1"; fontsize=12;
+"PacienteService" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>PacienteService</b></td></tr><tr><td align="left" balign="left">- dnis: Set&lt;String&gt;<br/>- repositorio: Repositorio&lt;Paciente&gt;</td></tr></table>>];
+"MedicoService" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>MedicoService</b></td></tr><tr><td align="left" balign="left">- medicos: Map&lt;Integer, Medico&gt;</td></tr></table>>];
+"CitaService" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>CitaService</b></td></tr></table>>];
+"PanelService" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>PanelService</b></td></tr><tr><td align="left" balign="left">+buscarPersonas(): List&lt;Persona&gt;</td></tr></table>>];
+"ValidadorCita" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>ValidadorCita</b></td></tr></table>>];
+"Repositorio" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>Repositorio&lt;T extends Entidad&gt;</b></td></tr></table>>];
+"Filtros" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>Filtros</b></td></tr><tr><td align="left" balign="left">+filtrar&lt;T&gt;(...) {static}</td></tr></table>>];
+}
+subgraph cluster_view { label="paquete com.clinica.view"; style="rounded,filled"; fillcolor="#FFFBEB"; color="#CBD5E1"; fontsize=12;
+"Recargable" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><font point-size="9">«abstract»</font></td></tr><tr><td><b><i>Recargable</i></b></td></tr><tr><td align="left" balign="left">+recargar() {abstract}</td></tr></table>>];
+"MainFrame" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>MainFrame</b></td></tr><tr><td align="left" balign="left">- paneles: Map&lt;String, Recargable&gt;</td></tr></table>>];
+"PanelGeneral" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>PanelGeneral</b></td></tr></table>>];
+"PanelPacientes" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>PanelPacientes</b></td></tr></table>>];
+"PanelMedicos" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>PanelMedicos</b></td></tr></table>>];
+"PanelCitas" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>PanelCitas</b></td></tr></table>>];
+"JDialog" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><font point-size="9">«abstract»</font></td></tr><tr><td><b><i>JDialog</i></b></td></tr><tr><td align="left" balign="left">#guardar() {abstract}</td></tr></table>>];
+"DialogPaciente" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>DialogPaciente</b></td></tr></table>>];
+"DialogMedico" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>DialogMedico</b></td></tr></table>>];
+"DialogCita" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>DialogCita</b></td></tr></table>>];
+"DialogConsulta" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="white" color="#0F2A43"><tr><td><b>DialogConsulta</b></td></tr></table>>];
+}
+"PacienteDAO" -> "DAOBase" [arrowhead=onormal, style=solid];
+"MedicoDAO" -> "DAOBase" [arrowhead=onormal, style=solid];
+"CitaDAO" -> "DAOBase" [arrowhead=onormal, style=solid];
+"ConsultaDAO" -> "DAOBase" [arrowhead=onormal, style=solid];
+"PagoDAO" -> "DAOBase" [arrowhead=onormal, style=solid];
+"EspecialidadDAO" -> "DAOBase" [arrowhead=onormal, style=solid];
+"PanelGeneral" -> "Recargable" [arrowhead=onormal, style=solid];
+"PanelPacientes" -> "Recargable" [arrowhead=onormal, style=solid];
+"PanelMedicos" -> "Recargable" [arrowhead=onormal, style=solid];
+"PanelCitas" -> "Recargable" [arrowhead=onormal, style=solid];
+"DialogPaciente" -> "JDialog" [arrowhead=onormal, style=solid];
+"DialogMedico" -> "JDialog" [arrowhead=onormal, style=solid];
+"DialogCita" -> "JDialog" [arrowhead=onormal, style=solid];
+"DialogConsulta" -> "JDialog" [arrowhead=onormal, style=solid];
+"DAOBase" -> "DAO" [arrowhead=onormal, style=dashed];
+"PanelPacientes" -> "PacienteService" [arrowhead=vee, style=dashed, color="#64748B", label=""];
+"PanelMedicos" -> "MedicoService" [arrowhead=vee, style=dashed, color="#64748B", label=""];
+"PanelCitas" -> "CitaService" [arrowhead=vee, style=dashed, color="#64748B", label=""];
+"PanelGeneral" -> "PanelService" [arrowhead=vee, style=dashed, color="#64748B", label=""];
+"CitaService" -> "ValidadorCita" [arrowhead=vee, style=dashed, color="#64748B", label="usa (local)"];
+"PacienteService" -> "PacienteDAO" [arrowhead=vee, style=dashed, color="#64748B", label=""];
+"MedicoService" -> "MedicoDAO" [arrowhead=vee, style=dashed, color="#64748B", label=""];
+"CitaService" -> "CitaDAO" [arrowhead=vee, style=dashed, color="#64748B", label=""];
+"CitaService" -> "ConsultaDAO" [arrowhead=vee, style=dashed, color="#64748B", label=""];
+"CitaService" -> "PagoDAO" [arrowhead=vee, style=dashed, color="#64748B", label=""];
+"PanelService" -> "PanelDAO" [arrowhead=vee, style=dashed, color="#64748B", label=""];
+"PacienteDAO" -> "HistoriaClinicaDAO" [arrowhead=vee, style=dashed, color="#64748B", label=""];
+"DAOBase" -> "SQL" [arrowhead=vee, style=dashed, color="#64748B", label=""];
+"PanelDAO" -> "SQL" [arrowhead=vee, style=dashed, color="#64748B", label=""];
+"PacienteService" -> "Repositorio" [arrowhead=vee, style=dashed, color="#64748B", label=""];
+"PacienteService" -> "Filtros" [arrowhead=vee, style=dashed, color="#64748B", label=""];
+"PanelService" -> "Records" [arrowhead=vee, style=dashed, color="#64748B", label=""];
+"MainFrame" -> "Recargable" [dir=back, arrowtail=odiamond, arrowhead=none, label="4"];
+}
